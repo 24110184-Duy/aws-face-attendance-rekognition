@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net" modified="2026-12-09T12:55:00.000Z" agent="Draw.io" version="24.7.17" type="device">
+  <diagram id="arch-simple-v3" name="Architecture">
+    <mxGraphModel dx="1320" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="660" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Sơ đồ kiến trúc hệ thống điểm danh bằng Amazon Rekognition (Serverless)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontStyle=1;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="25" y="14" width="760" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Cloud Box -->
+        <mxCell id="aws_cloud" value="AWS Cloud  |  Region: us-east-1  |  IAM: LabRole  |  Tags: Project=FaceAttendance, Owner=24110184-[MSSV_A]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#333333;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=11;fontStyle=1;fontColor=#222222;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="230" y="50" width="1025" height="585" as="geometry" />
+        </mxCell>
+
+        <!-- External Actors -->
+        <mxCell id="actor_admin" value="Admin / Sinh viên&#xa;(Ảnh mẫu + Đồng thuận)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="20" y="108" width="165" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_class" value="Ảnh lớp học / Script&#xa;(Tải &gt;= 30 ảnh/phút)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="20" y="293" width="165" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_web" value="Trình duyệt Web&#xa;(GV / Sinh viên)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="20" y="520" width="165" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1: Enroll -->
+        <mxCell id="s3_enroll" value="Amazon S3&#xa;enroll/ (Private)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="265" y="108" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda_enroll" value="AWS Lambda&#xa;Enroll / Delete" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="505" y="108" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="ddb_students" value="DynamoDB&#xa;Bảng Students&#xa;(face_id, consent)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="104" width="175" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- KMS between DynamoDB tables -->
+        <mxCell id="kms" value="AWS KMS (CMK)&#xa;Mã hóa dữ liệu" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#555555;dashed=1;fontSize=10;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry x="1045" y="210" width="145" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2: Attendance -->
+        <mxCell id="s3_upload" value="Amazon S3&#xa;uploads/class-01..03/" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="265" y="293" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda_match" value="AWS Lambda&#xa;AttendanceMatch" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="505" y="293" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="rekognition" value="Amazon Rekognition&#xa;3+ Collections&#xa;(class-01, 02, 03)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="765" y="289" width="175" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="ddb_attendance" value="DynamoDB&#xa;Bảng Attendance&#xa;(session, student_id)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="289" width="175" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- Support Row: CloudWatch & PITR -->
+        <mxCell id="cloudwatch" value="CloudWatch&#xa;Metrics &amp; Alarm&#xa;(Cảnh báo lỗi match)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#555555;dashed=1;fontSize=10;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry x="505" y="415" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="pitr" value="DynamoDB PITR&#xa;DR Drill: Restore&#xa;(Đo RPO / RTO)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#555555;dashed=1;fontSize=10;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry x="1045" y="415" width="145" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Row 3: Web UI -->
+        <mxCell id="s3_web" value="Amazon S3&#xa;Web tĩnh (HTML/JS)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="265" y="520" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="api_gw" value="API Gateway&#xa;REST API" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="505" y="520" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda_query" value="AWS Lambda&#xa;Query Attendance" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="765" y="520" width="175" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="Upload" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="actor_admin" target="s3_enroll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="Trigger" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="s3_enroll" target="lambda_enroll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="Lưu / Xóa thông tin SV" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="lambda_enroll" target="ddb_students">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="IndexFaces / DeleteFaces" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="lambda_enroll" target="rekognition">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="582" y="220" />
+              <mxPoint x="852" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e5" value="Upload" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="actor_class" target="s3_upload">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="S3 Event" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="s3_upload" target="lambda_match">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="Detect &amp; Search" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="lambda_match" target="rekognition">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="Ghi kết quả" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="rekognition" target="ddb_attendance">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e9" value="Logs / Metric" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#555555;dashed=1;fontSize=10;" edge="1" parent="1" source="lambda_match" target="cloudwatch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#555555;dashed=1;fontSize=10;" edge="1" parent="1" source="kms" target="ddb_students">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#555555;dashed=1;fontSize=10;" edge="1" parent="1" source="kms" target="ddb_attendance">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="Sao lưu / Khôi phục" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#555555;dashed=1;fontSize=10;" edge="1" parent="1" source="pitr" target="ddb_attendance">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e13" value="Mở web" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="actor_web" target="s3_web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="s3_web" target="api_gw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="Invoke" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="api_gw" target="lambda_query">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="Đọc kết quả" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#333333;fontSize=10;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="lambda_query" target="ddb_attendance">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1232" y="548" />
+              <mxPoint x="1232" y="321" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
