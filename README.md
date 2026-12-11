@@ -27,7 +27,6 @@ Hệ thống được thiết kế theo mô hình Serverless hoàn toàn trên A
 ```text
 aws-face-attendance-rekognition/
 ├── docs/
-│   ├── BaoCaoTuan1.docx             # Báo cáo tiến độ Tuần 1
 │   ├── architecture-diagram.drawio  # File nguồn sơ đồ kiến trúc (Draw.io)
 │   └── architecture-diagram.png     # Ảnh xuất sơ đồ kiến trúc
 ├── MinhChung/
