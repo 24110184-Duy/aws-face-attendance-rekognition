@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điểm Danh Khuôn Mặt — Amazon Rekognition (HCMUTE)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .controls {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 180px;
+    }
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    select, input[type="date"] {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .status {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .status.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+      border-top: 1px solid var(--border);
+    }
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Hệ Thống Điểm Danh Khuôn Mặt (Amazon Rekognition)</h1>
+      <div class="subtitle">
+        Môn Điện toán đám mây — Nhóm: 24110184 (Võ Lý Quốc Duy) &amp; 24110196 (Phạm Lê Phát Đạt) | AWS us-east-1
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <div class="field">
+          <label for="classId">Lớp học (Collection)</label>
+          <select id="classId">
+            <option value="class-01">class-01</option>
+            <option value="class-02">class-02</option>
+            <option value="class-03">class-03</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dateInput">Ngày điểm danh</label>
+          <input type="date" id="dateInput" />
+        </div>
+        <button id="fetchBtn" type="button">Xem điểm danh</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Buổi học (Session Key)</div>
+          <div class="stat-value mono" id="statSession">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Số sinh viên có mặt</div>
+          <div class="stat-value" id="statCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Độ khớp trung bình</div>
+          <div class="stat-value" id="statAvg">--</div>
+        </div>
+      </div>
+
+      <div id="status" class="status">Chọn lớp và ngày rồi bấm "Xem điểm danh".</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>MSSV</th>
+              <th>Họ và tên</th>
+              <th>Độ khớp (%)</th>
+              <th>Giờ điểm danh</th>
+              <th>Ảnh lớp học</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr class="empty-row">
+              <td colspan="6">Chưa có dữ liệu hiển thị.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Đạt thay bằng Invoke URL của API Gateway (VD: https://abc123.execute-api.us-east-1.amazonaws.com/prod)
+    const API_BASE_URL = "REPLACE_WITH_API_GATEWAY_URL";
+
+    const classSelect = document.getElementById("classId");
+    const dateInput = document.getElementById("dateInput");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const statusEl = document.getElementById("status");
+    const tableBody = document.getElementById("tableBody");
+    const statSession = document.getElementById("statSession");
+    const statCount = document.getElementById("statCount");
+    const statAvg = document.getElementById("statAvg");
+
+    function getLocalDateYYYYMMDD() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTimestamp(isoStr) {
+      if (!isoStr) return "";
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return isoStr;
+      return dt.toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour12: false,
+      }) + " (VN)";
+    }
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.className = isError ? "status error" : "status";
+    }
+
+    function renderEmpty(message) {
+      tableBody.textContent = "";
+      const tr = document.createElement("tr");
+      tr.className = "empty-row";
+      const td = document.createElement("td");
+      td.colSpan = 6;
+      td.textContent = message;
+      tr.appendChild(td);
+      tableBody.appendChild(tr);
+    }
+
+    function renderRows(records) {
+      if (!records.length) {
+        renderEmpty("Không tìm thấy sinh viên nào điểm danh trong buổi này.");
+        return;
+      }
+
+      tableBody.textContent = "";
+      records.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+
+        const tdStt = document.createElement("td");
+        tdStt.textContent = String(index + 1);
+
+        const tdId = document.createElement("td");
+        tdId.className = "mono";
+        tdId.textContent = rec.student_id || "";
+
+        const tdName = document.createElement("td");
+        tdName.textContent = rec.full_name || "";
+
+        const tdConf = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        const confNum = Number(rec.confidence);
+        badge.textContent = Number.isFinite(confNum) ? `${confNum.toFixed(2)}%` : "--";
+        tdConf.appendChild(badge);
+
+        const tdTime = document.createElement("td");
+        tdTime.textContent = formatTimestamp(rec.timestamp);
+        tdTime.title = rec.timestamp || "";
+
+        const tdSource = document.createElement("td");
+        tdSource.className = "mono";
+        tdSource.textContent = rec.source_image || "";
+
+        tr.append(tdStt, tdId, tdName, tdConf, tdTime, tdSource);
+        tableBody.appendChild(tr);
+      });
+    }
+
+    async function loadAttendance() {
+      const baseUrl = API_BASE_URL.trim().replace(/\/+$/, "");
+      if (!baseUrl || baseUrl === "REPLACE_WITH_API_GATEWAY_URL") {
+        setStatus("Chưa cấu hình API_BASE_URL trong web/index.html. Vui lòng điền Invoke URL của API Gateway.", true);
+        return;
+      }
+
+      const classId = classSelect.value;
+      const dateStr = dateInput.value;
+      if (!dateStr) {
+        setStatus("Vui lòng chọn ngày điểm danh.", true);
+        return;
+      }
+
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = "Đang tải...";
+      setStatus(`Đang truy vấn dữ liệu điểm danh cho ${classId} (${dateStr})...`);
+      statSession.textContent = `${classId}#${dateStr}`;
+
+      try {
+        const url = `${baseUrl}/attendance?class_id=${encodeURIComponent(classId)}&date=${encodeURIComponent(dateStr)}`;
+        const res = await fetch(url, { method: "GET" });
+        let data = await res.json();
+
+        // Fallback if API Gateway Lambda Proxy Integration was not enabled
+        if (data && typeof data.body === "string") {
+          data = JSON.parse(data.body);
+        }
+
+        if (!res.ok) {
+          throw new Error(data?.error || `HTTP ${res.status}`);
+        }
+
+        const records = Array.isArray(data.records) ? data.records : [];
+        statSession.textContent = data.session_key || `${classId}#${dateStr}`;
+        statCount.textContent = String(records.length);
+
+        if (records.length > 0) {
+          const validScores = records.map((r) => Number(r.confidence)).filter(Number.isFinite);
+          const avg = validScores.length
+            ? validScores.reduce((a, b) => a + b, 0) / validScores.length
+            : NaN;
+          statAvg.textContent = Number.isFinite(avg) ? `${avg.toFixed(2)}%` : "--";
+        } else {
+          statAvg.textContent = "--";
+        }
+
+        renderRows(records);
+        setStatus(`Tải thành công ${records.length} bản ghi điểm danh.`);
+      } catch (err) {
+        statCount.textContent = "0";
+        statAvg.textContent = "--";
+        renderEmpty("Không thể tải dữ liệu điểm danh.");
+        setStatus(`Lỗi gọi API: ${err.message}`, true);
+      } finally {
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = "Xem điểm danh";
+      }
+    }
+
+    dateInput.value = getLocalDateYYYYMMDD();
+    fetchBtn.addEventListener("click", loadAttendance);
+    dateInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadAttendance();
+    });
+  </script>
+</body>
+</html>
