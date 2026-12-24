@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import time
 import urllib.parse
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -11,11 +12,16 @@ from PIL import Image, ImageOps
 
 s3 = boto3.client("s3")
 rekognition = boto3.client("rekognition")
+cloudwatch = boto3.client("cloudwatch")
 dynamodb = boto3.resource("dynamodb")
 
 STUDENTS_TABLE = os.environ.get("STUDENTS_TABLE", "FaceAttendance-Students")
 RECORDS_TABLE = os.environ.get("RECORDS_TABLE", "FaceAttendance-Records")
 SIMILARITY_THRESHOLD = float(os.environ.get("SIMILARITY_THRESHOLD", "85"))
+CLOUDWATCH_NAMESPACE = os.environ.get("CLOUDWATCH_NAMESPACE", "FaceAttendance")
+ENABLE_CLOUDWATCH_METRICS = (
+    os.environ.get("ENABLE_CLOUDWATCH_METRICS", "true").lower() == "true"
+)
 
 ALLOWED_EXTENSIONS = (".jpg", ".jpeg", ".png")
 MAX_IMAGE_SIDE = 4096
@@ -103,21 +109,83 @@ def _crop_face_bytes(pil_img: Image.Image, bbox: dict) -> bytes:
     return crop_buf.getvalue()
 
 
+def _publish_metrics(
+    collection_id: str,
+    faces_detected: int,
+    faces_matched: int,
+    match_failures: int,
+    latency_ms: float,
+    average_confidence=None,
+) -> bool:
+    """
+    Publish custom CloudWatch metrics for both aggregate monitoring (used by
+    Alarms across all classes) and per-class breakdown (Dimension: ClassId).
+    Never raises so monitoring failures cannot break attendance recording.
+    """
+    if not ENABLE_CLOUDWATCH_METRICS:
+        return False
+
+    metric_data = []
+
+    def _add(name: str, value: float, unit: str):
+        metric_data.append({"MetricName": name, "Value": float(value), "Unit": unit})
+        if collection_id:
+            metric_data.append(
+                {
+                    "MetricName": name,
+                    "Dimensions": [{"Name": "ClassId", "Value": collection_id}],
+                    "Value": float(value),
+                    "Unit": unit,
+                }
+            )
+
+    _add("FacesDetected", faces_detected, "Count")
+    _add("FacesMatched", faces_matched, "Count")
+    _add("MatchFailures", match_failures, "Count")
+    _add("MatchLatencyMs", latency_ms, "Milliseconds")
+    if average_confidence is not None:
+        _add("AverageConfidence", average_confidence, "Percent")
+
+    try:
+        cloudwatch.put_metric_data(
+            Namespace=CLOUDWATCH_NAMESPACE,
+            MetricData=metric_data,
+        )
+        return True
+    except Exception as exc:
+        print(f"[WARN] Failed to publish CloudWatch metrics: {exc}")
+        return False
+
+
 def process_classroom_image(bucket: str, key: str) -> dict:
     collection_id, session_date = _parse_upload_key(key)
     if not collection_id:
         print(f"Skipping non-upload or unsupported key: {key}")
         return {"status": "skipped", "key": key}
 
-    # Download image into RAM only (never write cropped images back to S3)
-    obj = s3.get_object(Bucket=bucket, Key=key)
-    raw_bytes = obj["Body"].read()
-    pil_img, upright_bytes = _prepare_upright_image(raw_bytes)
+    start_ts = time.perf_counter()
 
-    detect_resp = rekognition.detect_faces(
-        Image={"Bytes": upright_bytes},
-        Attributes=["DEFAULT"],
-    )
+    # Download image into RAM only (never write cropped images back to S3)
+    try:
+        obj = s3.get_object(Bucket=bucket, Key=key)
+        raw_bytes = obj["Body"].read()
+        pil_img, upright_bytes = _prepare_upright_image(raw_bytes)
+
+        detect_resp = rekognition.detect_faces(
+            Image={"Bytes": upright_bytes},
+            Attributes=["DEFAULT"],
+        )
+    except Exception:
+        latency_ms = round((time.perf_counter() - start_ts) * 1000.0, 2)
+        _publish_metrics(
+            collection_id=collection_id,
+            faces_detected=0,
+            faces_matched=0,
+            match_failures=1,
+            latency_ms=latency_ms,
+        )
+        raise
+
     face_details = detect_resp.get("FaceDetails", [])
     print(
         f"Detected {len(face_details)} face(s) in s3://{bucket}/{key} "
@@ -126,10 +194,12 @@ def process_classroom_image(bucket: str, key: str) -> dict:
 
     # Match each detected face and deduplicate by student_id keeping highest confidence
     best_matches = {}
+    unmatched_faces = 0
     for idx, face in enumerate(face_details, start=1):
         crop_bytes = _crop_face_bytes(pil_img, face["BoundingBox"])
         if not crop_bytes:
             print(f"Face #{idx}: crop too small, skipping.")
+            unmatched_faces += 1
             continue
 
         try:
@@ -144,25 +214,50 @@ def process_classroom_image(bucket: str, key: str) -> dict:
             err_code = exc.response["Error"]["Code"]
             if err_code == "InvalidParameterException":
                 print(f"Face #{idx}: no searchable face in cropped region, skipping.")
+                unmatched_faces += 1
                 continue
             if err_code == "ResourceNotFoundException":
                 print(f"ERROR: Rekognition collection '{collection_id}' does not exist.")
+                latency_ms = round((time.perf_counter() - start_ts) * 1000.0, 2)
+                failure_count = max(1, len(face_details))
+                metrics_ok = _publish_metrics(
+                    collection_id=collection_id,
+                    faces_detected=len(face_details),
+                    faces_matched=0,
+                    match_failures=failure_count,
+                    latency_ms=latency_ms,
+                )
                 return {
                     "status": "error",
                     "key": key,
                     "error": f"Collection '{collection_id}' not found",
+                    "faces_detected": len(face_details),
+                    "matched_count": 0,
+                    "match_failures": failure_count,
+                    "latency_ms": latency_ms,
+                    "metrics_published": metrics_ok,
                 }
+            latency_ms = round((time.perf_counter() - start_ts) * 1000.0, 2)
+            _publish_metrics(
+                collection_id=collection_id,
+                faces_detected=len(face_details),
+                faces_matched=0,
+                match_failures=max(1, unmatched_faces + 1),
+                latency_ms=latency_ms,
+            )
             raise
 
         matches = search_resp.get("FaceMatches", [])
         if not matches:
             print(f"Face #{idx}: no match >= {SIMILARITY_THRESHOLD}% in {collection_id}.")
+            unmatched_faces += 1
             continue
 
         top_match = matches[0]
         student_id = top_match["Face"].get("ExternalImageId")
         similarity = round(float(top_match["Similarity"]), 2)
         if not student_id:
+            unmatched_faces += 1
             continue
 
         prev = best_matches.get(student_id)
@@ -206,12 +301,34 @@ def process_classroom_image(bucket: str, key: str) -> dict:
             }
         )
 
+    faces_detected = len(face_details)
+    matched_count = len(recorded)
+    match_failures = 1 if faces_detected == 0 else unmatched_faces
+    average_confidence = (
+        round(sum(item["confidence"] for item in recorded) / matched_count, 2)
+        if matched_count > 0
+        else None
+    )
+    latency_ms = round((time.perf_counter() - start_ts) * 1000.0, 2)
+    metrics_published = _publish_metrics(
+        collection_id=collection_id,
+        faces_detected=faces_detected,
+        faces_matched=matched_count,
+        match_failures=match_failures,
+        latency_ms=latency_ms,
+        average_confidence=average_confidence,
+    )
+
     result = {
         "status": "processed",
         "key": key,
         "session_key": session_key,
-        "faces_detected": len(face_details),
-        "matched_count": len(recorded),
+        "faces_detected": faces_detected,
+        "matched_count": matched_count,
+        "match_failures": match_failures,
+        "average_confidence": average_confidence,
+        "latency_ms": latency_ms,
+        "metrics_published": metrics_published,
         "matched": recorded,
         "skipped_revoked": skipped_revoked,
     }
