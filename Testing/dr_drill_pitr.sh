@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 export AWS_PAGER=""
 umask 077
