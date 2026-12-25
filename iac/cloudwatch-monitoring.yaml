@@ -1,0 +1,176 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  CloudWatch Monitoring (Alarms and Dashboard) for Student Attendance via Face
+  Recognition with Amazon Rekognition (Week 3 - IaC).
+
+Parameters:
+  ProjectTag:
+    Type: String
+    Default: FaceAttendance
+  OwnerTag:
+    Type: String
+    Default: 24110184-24110196
+  MetricNamespace:
+    Type: String
+    Default: FaceAttendance
+  MatchLambdaName:
+    Type: String
+    Default: FaceAttendance-Match
+  EnrollLambdaName:
+    Type: String
+    Default: FaceAttendance-EnrollDelete
+  QueryLambdaName:
+    Type: String
+    Default: FaceAttendance-Query
+
+Resources:
+  MatchFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: FaceAttendance-MatchFailures-Alarm
+      AlarmDescription: >-
+        Triggers ALARM when FaceAttendance-Match records face-matching failures
+        (no face detected, unmatched faces, or processing error) across any class.
+      Namespace: !Ref MetricNamespace
+      MetricName: MatchFailures
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: FaceAttendance-LambdaErrors-Alarm
+      AlarmDescription: >-
+        Triggers ALARM when the FaceAttendance-Match Lambda function throws any
+        runtime invocation error.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref MatchLambdaName
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  MonitoringDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: FaceAttendance-Monitoring-Dashboard
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Face Attendance - Detected / Matched / Failures (All Classes)",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "view": "timeSeries",
+                "metrics": [
+                  [ "${MetricNamespace}", "FacesDetected", { "label": "Faces Detected", "color": "#1f77b4" } ],
+                  [ ".", "FacesMatched", { "label": "Faces Matched", "color": "#2ca02c" } ],
+                  [ ".", "MatchFailures", { "label": "Match Failures", "color": "#d62728" } ]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Face Matching Latency (ms) & Confidence (%)",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "view": "timeSeries",
+                "metrics": [
+                  [ "${MetricNamespace}", "MatchLatencyMs", { "stat": "Average", "label": "Avg Latency (ms)" } ],
+                  [ "...", { "stat": "p95", "label": "p95 Latency (ms)" } ],
+                  [ "${MetricNamespace}", "AverageConfidence", { "stat": "Average", "yAxis": "right", "label": "Avg Confidence (%)" } ]
+                ],
+                "yAxis": {
+                  "left": { "label": "Milliseconds", "min": 0 },
+                  "right": { "label": "Confidence (%)", "min": 0, "max": 100 }
+                }
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 6,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Matched Faces & Failures by Class (class-01..03)",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "view": "timeSeries",
+                "metrics": [
+                  [ "${MetricNamespace}", "FacesMatched", "ClassId", "class-01" ],
+                  [ ".", ".", ".", "class-02" ],
+                  [ ".", ".", ".", "class-03" ],
+                  [ "${MetricNamespace}", "MatchFailures", "ClassId", "class-01", { "color": "#d62728" } ],
+                  [ ".", ".", ".", "class-02", { "color": "#ff7f0e" } ],
+                  [ ".", ".", ".", "class-03", { "color": "#9467bd" } ]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 6,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Lambda Invocations, Errors & Duration",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "view": "timeSeries",
+                "metrics": [
+                  [ "AWS/Lambda", "Invocations", "FunctionName", "${MatchLambdaName}", { "stat": "Sum" } ],
+                  [ ".", "Errors", ".", "${MatchLambdaName}", { "stat": "Sum", "color": "#d62728" } ],
+                  [ ".", "Duration", ".", "${MatchLambdaName}", { "stat": "Average", "yAxis": "right" } ],
+                  [ ".", "Invocations", ".", "${EnrollLambdaName}", { "stat": "Sum" } ],
+                  [ ".", "Invocations", ".", "${QueryLambdaName}", { "stat": "Sum" } ]
+                ]
+              }
+            }
+          ]
+        }
+
+Outputs:
+  MatchFailuresAlarmName:
+    Description: CloudWatch Alarm for face-matching failures
+    Value: !Ref MatchFailuresAlarm
+  LambdaErrorsAlarmName:
+    Description: CloudWatch Alarm for FaceAttendance-Match Lambda errors
+    Value: !Ref LambdaErrorsAlarm
+  DashboardName:
+    Description: CloudWatch Dashboard name
+    Value: !Ref MonitoringDashboard
