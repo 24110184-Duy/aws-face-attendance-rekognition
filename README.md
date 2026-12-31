@@ -30,7 +30,9 @@ aws-face-attendance-rekognition/
 │   ├── architecture-diagram.drawio  # File nguồn sơ đồ kiến trúc (Draw.io)
 │   ├── architecture-diagram.png     # Ảnh xuất sơ đồ kiến trúc
 │   ├── BaoCaoTuan2.md               # Báo cáo tiến độ Tuần 2 (Markdown)
-│   └── BaoCaoTuan3.md               # Báo cáo tiến độ Tuần 3 (Markdown)
+│   ├── BaoCaoTuan3.md               # Báo cáo tiến độ Tuần 3 (Markdown)
+│   ├── demo-script.md               # Kịch bản quay Video Demo (<= 10 phút)
+│   └── oral-defense-qa.md           # Tài liệu tối ưu chi phí & ôn tập Phản biện / Hội đồng
 ├── iac/
 │   └── cloudwatch-monitoring.yaml   # CloudFormation tạo 2 CloudWatch Alarms & Dashboard
 ├── lambdas/
@@ -53,7 +55,10 @@ aws-face-attendance-rekognition/
 │   ├── load_test_week3.py           # Script Load Test song song 3 lớp >= 30 ảnh/phút
 │   ├── test_load_test_local.py      # Unit test cục bộ Load Test & cleanup (3/3 PASS)
 │   ├── dr_drill_pitr.sh             # Script diễn tập phục hồi DynamoDB PITR (đo RPO/RTO)
-│   └── kiemthu_week3.sh             # Script kiểm thử tổng hợp Tuần 3 chỉ đọc (14/14 PASS)
+│   ├── kiemthu_week3.sh             # Script kiểm thử tổng hợp Tuần 3 chỉ đọc (14/14 PASS)
+│   ├── cleanup_week4.py             # Công cụ tối ưu Log Retention, dọn tài nguyên & xác minh (10/10)
+│   ├── cleanup_week4.sh             # Wrapper chạy cleanup_week4.py trên AWS CloudShell
+│   └── test_cleanup_week4_local.py  # Unit test cục bộ cho cleanup & log retention (5/5 PASS)
 └── README.md
 ```
 
@@ -77,7 +82,7 @@ aws-face-attendance-rekognition/
 
 - **Kiểm thử đa khuôn mặt & Xóa đồng bộ 3 dịch vụ:** Enroll 12 ảnh mẫu vào `class-01`, nhận diện ảnh nhóm khớp **4 sinh viên cùng lúc** (độ khớp 100%, Website hiển thị đầy đủ 5 SV buổi `18/12` đạt 99,99% TB); kiểm thử xóa đồng bộ sinh viên mẫu `24110002` xác nhận mất sạch trên Rekognition (`0`), S3 (`0`), `FaceAttendance-Students` (`null`) và `FaceAttendance-Records` (`0`).
 - **CloudWatch Monitoring & IaC:** Nâng cấp `FaceAttendance-Match` đẩy đủ **5/5 Custom Metrics** (`FacesDetected`, `FacesMatched`, `MatchFailures`, `MatchLatencyMs`, `AverageConfidence` — tổng & từng lớp); triển khai stack CloudFormation `FaceAttendance-Monitoring` (`iac/cloudwatch-monitoring.yaml`) đạt `CREATE_COMPLETE`; kích hoạt thực tế `FaceAttendance-MatchFailures-Alarm` sang trạng thái **`In alarm`** và theo dõi trên `FaceAttendance-Monitoring-Dashboard`.
-- **Load Test 3 lớp song song (`>= 30 ảnh/phút`):** Chạy `Testing/load_test_week3.py` với 36 ảnh trải đều `class-01..03` trong **53,47 giây** → đạt **40,39 ảnh/phút**, **Accuracy 100,00% (36/36)**, độ tương đồng TB **98,91%**, độ trễ E2E trung bình **2.220,8 ms** (p95: `3.221,7 ms`, max: `3.562,0 ms`), 0 lỗi và đã dọn sạch dữ liệu tạm (`S3=0`, `DynamoDB=0`).
+- **Load Test 3 lớp song song (`>= 30 ảnh/phút`):** Chạy `Testing/load_test_week3.py` sử dụng bộ ảnh mẫu đăng ký sẵn **`11 / 7 / 5`** (`class-01 / class-02 / class-03`), gửi tải kiểm thử **`12 / 12 / 12`** (**tổng 36 ảnh**) trong **53,47 giây** → đạt **40,39 ảnh/phút**, **Accuracy 100,00% (36/36)**, độ tương đồng TB **98,91%**, độ trễ E2E trung bình **2.220,8 ms** (p95: `3.221,7 ms`, max: `3.562,0 ms`), 0 lỗi và đã dọn sạch dữ liệu tạm (`S3=0`, `DynamoDB=0`).
 - **Diễn tập phục hồi DR Drill (DynamoDB PITR):** Chạy `Testing/dr_drill_pitr.sh` mô phỏng xóa 1 bản ghi thử nghiệm mà không ảnh hưởng 48 bản ghi gốc, khôi phục sang `FaceAttendance-Records-Restored` khớp **49/49 (100%)** với **RPO = 2,76 giây** và **RTO = 180,84 giây (~3 phút)**, sau đó xóa sạch bảng tạm.
 - **Kiểm thử tự động Tuần 3:** Chạy `Testing/kiemthu_week3.sh` trên CloudShell đạt **14/14 PASS (100%)** (0 FAIL, 0 BLOCKED), kèm 17 ảnh minh chứng trong `MinhChung/Week3/`.
 - **Báo cáo chi tiết:** Xem [`docs/BaoCaoTuan3.md`](docs/BaoCaoTuan3.md).
