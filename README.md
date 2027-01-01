@@ -5,13 +5,14 @@
 - **Giảng viên hướng dẫn:** Huỳnh Xuân Phụng
 - **Môi trường triển khai:** AWS Academy | Account ID: `4961-4795-0597` | Region: `us-east-1` | IAM: `LabRole`
 - **Resource Tags:** `Project=FaceAttendance`, `Owner=24110184-24110196`
+- **Video Demo hoàn chỉnh (`08:26` <= 10 phút):** https://drive.google.com/file/d/13UlizIpVzMa0TUmBru4waXVGz94NHdut/view?usp=drivesdk
 
 ## Thành viên nhóm
 
 | Thành viên | MSSV | Phụ trách chính |
 | :--- | :---: | :--- |
-| Võ Lý Quốc Duy | `24110184` | Phần B: Thiết kế kiến trúc & schema DynamoDB, vẽ sơ đồ, viết 3 hàm Lambda (`lambdas/`) + CloudWatch Custom Metrics, viết CloudFormation IaC (`iac/`), script Load Test (`Testing/load_test_week3.py`) & unit test cục bộ, quy trình Consent/xóa dữ liệu, quản lý GitHub và tổng hợp báo cáo |
-| Phạm Lê Phát Đạt | `24110196` | Phần A: Triển khai hạ tầng AWS (S3, KMS, DynamoDB PITR, Rekognition Collections, Pillow Layer, Lambda, S3 Triggers, API Gateway, Static Web Hosting, CloudWatch Monitoring), chạy Load Test & DR Drill PITR, viết & chạy các script kiểm thử (`kiemthu.sh`, `kiemthu_week2.sh`, `dr_drill_pitr.sh`, `kiemthu_week3.sh`), chụp ảnh minh chứng |
+| Võ Lý Quốc Duy | `24110184` | Phần B (Nhóm trưởng): Thiết kế kiến trúc & schema DynamoDB, vẽ sơ đồ, viết 3 hàm Lambda (`lambdas/`) + CloudWatch Custom Metrics, viết CloudFormation IaC (`iac/`), giao diện web tĩnh (`web/index.html`), script Load Test (`Testing/load_test_week3.py`), công cụ Cleanup (`Testing/cleanup_week4.py/.sh`) & 3 bộ unit test cục bộ, tài liệu tối ưu chi phí & ôn phản biện, quy trình Consent/xóa dữ liệu, quản lý GitHub và tổng hợp báo cáo |
+| Phạm Lê Phát Đạt | `24110196` | Phần A: Triển khai & vận hành hạ tầng AWS (S3, KMS, DynamoDB PITR, Rekognition Collections, Pillow Layer, Lambda, S3 Triggers, API Gateway, Static Web Hosting, CloudWatch Monitoring), chạy Load Test & DR Drill PITR, viết & chạy các script kiểm thử (`kiemthu.sh`, `kiemthu_week2.sh`, `dr_drill_pitr.sh`, `kiemthu_week3.sh`, `demo_06_bao_mat_phuc_hoi.py`, `demo_07_load_test_dr_drill.py`), quay Video Demo, thống kê chi phí, thực hiện Cleanup & chụp ảnh minh chứng |
 
 ## Kiến trúc tổng quan
 
@@ -31,6 +32,7 @@ aws-face-attendance-rekognition/
 │   ├── architecture-diagram.png     # Ảnh xuất sơ đồ kiến trúc
 │   ├── BaoCaoTuan2.md               # Báo cáo tiến độ Tuần 2 (Markdown)
 │   ├── BaoCaoTuan3.md               # Báo cáo tiến độ Tuần 3 (Markdown)
+│   ├── BaoCaoTuan4.md               # Báo cáo tiến độ Tuần 4 & Tổng kết đồ án (Markdown)
 │   ├── demo-script.md               # Kịch bản quay Video Demo (<= 10 phút)
 │   └── oral-defense-qa.md           # Tài liệu tối ưu chi phí & ôn tập Phản biện / Hội đồng
 ├── iac/
@@ -47,7 +49,8 @@ aws-face-attendance-rekognition/
 ├── MinhChung/
 │   ├── Week1/                       # Ảnh minh chứng hạ tầng nền Tuần 1 (4 ảnh)
 │   ├── Week2/                       # Ảnh minh chứng triển khai & kiểm thử Tuần 2 (16 ảnh)
-│   └── Week3/                       # Ảnh minh chứng đa mặt, CloudWatch, Load Test & DR Drill Tuần 3 (17 ảnh)
+│   ├── Week3/                       # Ảnh minh chứng đa mặt, CloudWatch, Load Test & DR Drill Tuần 3 (17 ảnh)
+│   └── Week4/                       # Ảnh minh chứng tổng kiểm thử, chi phí & hậu Cleanup Tuần 4 (15 ảnh)
 ├── Testing/
 │   ├── kiemthu.sh                   # Script kiểm thử hạ tầng nền Tuần 1 (6/6 PASS)
 │   ├── kiemthu_week2.sh             # Script kiểm thử end-to-end Tuần 2 (15/15 PASS)
@@ -56,6 +59,8 @@ aws-face-attendance-rekognition/
 │   ├── test_load_test_local.py      # Unit test cục bộ Load Test & cleanup (3/3 PASS)
 │   ├── dr_drill_pitr.sh             # Script diễn tập phục hồi DynamoDB PITR (đo RPO/RTO)
 │   ├── kiemthu_week3.sh             # Script kiểm thử tổng hợp Tuần 3 chỉ đọc (14/14 PASS)
+│   ├── demo_06_bao_mat_phuc_hoi.py  # Script rà soát cấu hình bảo mật & PITR chỉ đọc (8/8 PASS)
+│   ├── demo_07_load_test_dr_drill.py# Script đối chiếu kết quả Load Test & DR Drill (2/2 PASS)
 │   ├── cleanup_week4.py             # Công cụ tối ưu Log Retention, dọn tài nguyên & xác minh (10/10)
 │   ├── cleanup_week4.sh             # Wrapper chạy cleanup_week4.py trên AWS CloudShell
 │   └── test_cleanup_week4_local.py  # Unit test cục bộ cho cleanup & log retention (5/5 PASS)
@@ -86,3 +91,11 @@ aws-face-attendance-rekognition/
 - **Diễn tập phục hồi DR Drill (DynamoDB PITR):** Chạy `Testing/dr_drill_pitr.sh` mô phỏng xóa 1 bản ghi thử nghiệm mà không ảnh hưởng 48 bản ghi gốc, khôi phục sang `FaceAttendance-Records-Restored` khớp **49/49 (100%)** với **RPO = 2,76 giây** và **RTO = 180,84 giây (~3 phút)**, sau đó xóa sạch bảng tạm.
 - **Kiểm thử tự động Tuần 3:** Chạy `Testing/kiemthu_week3.sh` trên CloudShell đạt **14/14 PASS (100%)** (0 FAIL, 0 BLOCKED), kèm 17 ảnh minh chứng trong `MinhChung/Week3/`.
 - **Báo cáo chi tiết:** Xem [`docs/BaoCaoTuan3.md`](docs/BaoCaoTuan3.md).
+
+## Tiến độ Tuần 4 (Chốt đồ án)
+
+- **Kiểm thử tổng thể & Bảo mật trước khi dọn:** Chạy lại `kiemthu_week3.sh` (**14/14 PASS**), rà soát bảo mật & hạ tầng `Testing/demo_06_bao_mat_phuc_hoi.py` (**8/8 PASS**), đối chiếu Load Test & DR Drill `Testing/demo_07_load_test_dr_drill.py` (**2/2 PASS**), xác minh Website tĩnh (`3` SV ngày `31/12/2026`, độ khớp 99,99%–100%), và cấu hình **`RetentionDays = 14`** cho cả 3 CloudWatch Log Groups.
+- **Video Demo hoàn chỉnh (`08:26` <= 10 phút):** Quay trực tiếp toàn bộ thao tác trên AWS Console & Website tĩnh trước khi cleanup — xem tại https://drive.google.com/file/d/13UlizIpVzMa0TUmBru4waXVGz94NHdut/view?usp=drivesdk (kịch bản: [`docs/demo-script.md`](docs/demo-script.md), tài liệu ôn Phản biện/Hội đồng: [`docs/oral-defense-qa.md`](docs/oral-defense-qa.md)).
+- **Thống kê & Tối ưu chi phí cuối đợt:** Chi phí tháng 12 trên AWS Console **`$1.56`** (dự báo `$1.64`); Cost Explorer kỳ báo cáo (loại Credit) **`$1.97`**; AWS Academy Learner Lab đã sử dụng **`$1.60 / $50.00` (`3,2%`)**, còn lại **`$48.40`**.
+- **Dọn tài nguyên & Xóa 100% dữ liệu khuôn mặt:** Thực thi `Testing/cleanup_week4.sh` (`--dry-run` → `--execute` → `--verify` đạt **10/10 PASS, 0 FAIL**), khóa KMS `face-attendance-key` chuyển sang trạng thái **`Pending deletion`** (dự kiến xóa ngày `08/01/2027 UTC`), kèm 15 ảnh minh chứng trong `MinhChung/Week4/` và đã bấm **End Lab**.
+- **Báo cáo tổng kết chi tiết:** Xem [`docs/BaoCaoTuan4.md`](docs/BaoCaoTuan4.md).
